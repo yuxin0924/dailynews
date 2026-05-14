@@ -1,0 +1,1 @@
+"""Pharma Scraper Backend Application."""
