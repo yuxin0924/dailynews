@@ -1,0 +1,228 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="追踪中国 biotech 出海交易、MNC 管线动态、临床会议、监管、专利和融资信号的全栈情报系统。">
+  <title>BioHarbor | 中国 Biotech 出海与 Pharma 动态监控</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="BioHarbor 首页">
+      <span class="brand-mark">BH</span>
+      <span>
+        <strong>BioHarbor</strong>
+        <small>China biotech signal OS</small>
+      </span>
+    </a>
+
+    <nav class="nav-tabs" aria-label="主要区域">
+      <a href="#signals">信号流</a>
+      <a href="#sources">信号源</a>
+      <a href="#manual">手动录入</a>
+      <a href="#ops">运行状态</a>
+    </nav>
+
+    <div class="top-actions">
+      <button class="ghost-button" id="testWebhook" type="button">
+        <i data-lucide="send"></i>
+        飞书测试
+      </button>
+      <button class="primary-button" id="scanButton" type="button">
+        <i data-lucide="radar"></i>
+        立即扫描
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="command-deck" aria-label="系统总览">
+      <div class="briefing">
+        <p class="eyebrow">BD intelligence cockpit</p>
+        <h1>中国 biotech 出海交易与全球 pharma 动态监控台</h1>
+        <p class="intro">汇集 License in/out、M&A、Pipeline update、临床读数、监管、会议、专利和 IR 信号，自动打分、归类，并推送到飞书机器人。</p>
+      </div>
+
+      <div class="radar-panel">
+        <canvas id="signalCanvas" width="760" height="430"></canvas>
+        <div class="radar-stats">
+          <span>Live signals</span>
+          <strong id="signalTotal">0</strong>
+        </div>
+      </div>
+
+      <div class="stat-stack" id="statStack">
+        <article>
+          <span>Urgent</span>
+          <strong>0</strong>
+        </article>
+        <article>
+          <span>BD Deals</span>
+          <strong>0</strong>
+        </article>
+        <article>
+          <span>Clinical</span>
+          <strong>0</strong>
+        </article>
+        <article>
+          <span>Heat Avg</span>
+          <strong>0</strong>
+        </article>
+      </div>
+    </section>
+
+    <section class="ticker" aria-label="高优先级信号">
+      <div class="ticker-track" id="tickerTrack"></div>
+    </section>
+
+    <section class="workbench" id="signals">
+      <aside class="control-panel" aria-label="筛选">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Signal filters</p>
+            <h2>监控视图</h2>
+          </div>
+          <button class="icon-button" id="resetFilters" type="button" aria-label="重置筛选" title="重置筛选">
+            <i data-lucide="rotate-ccw"></i>
+          </button>
+        </div>
+
+        <label class="search">
+          <i data-lucide="search"></i>
+          <input id="searchInput" type="search" placeholder="公司、资产、靶点、会议、条款" autocomplete="off">
+        </label>
+
+        <div class="filter-group">
+          <span class="filter-label">事件类型</span>
+          <div class="chip-row" id="categoryFilters"></div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">热门赛道</span>
+          <div class="chip-row" id="trackFilters"></div>
+        </div>
+
+        <div class="filter-group">
+          <label class="range-label" for="scoreRange">
+            <span>最低热度</span>
+            <strong id="scoreValue">60</strong>
+          </label>
+          <input id="scoreRange" type="range" min="50" max="95" value="60" step="5">
+        </div>
+
+        <div class="push-grid" aria-label="飞书推送">
+          <button class="secondary-button full" id="pushDigestCard" type="button">
+            <i data-lucide="panel-top"></i>
+            推送富文本卡片
+          </button>
+          <button class="ghost-button full" id="pushDigestMarkdown" type="button">
+            <i data-lucide="file-text"></i>
+            推送 Markdown
+          </button>
+        </div>
+      </aside>
+
+      <section class="signal-column" aria-live="polite">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Top signals</p>
+            <h2>值得跟进的情报</h2>
+          </div>
+          <span class="result-count" id="resultCount">0 条</span>
+        </div>
+        <div class="story-list" id="storyList"></div>
+      </section>
+
+      <aside class="right-rail">
+        <section class="module" id="sources">
+          <div class="section-head tight">
+            <div>
+              <p class="eyebrow">Source map</p>
+              <h2>信号源覆盖</h2>
+            </div>
+          </div>
+          <div class="source-list" id="sourceList"></div>
+        </section>
+
+        <section class="module" id="ops">
+          <div class="section-head tight">
+            <div>
+              <p class="eyebrow">Operations</p>
+              <h2>运行状态</h2>
+            </div>
+          </div>
+          <div class="ops-list" id="opsList"></div>
+        </section>
+      </aside>
+    </section>
+
+    <section class="lower-grid">
+      <form class="module manual-form" id="manualForm">
+        <div class="section-head tight" id="manual">
+          <div>
+            <p class="eyebrow">Manual capture</p>
+            <h2>录入外部信号</h2>
+          </div>
+        </div>
+        <label>
+          <span>标题</span>
+          <input name="title" required placeholder="例如：某中国 ADC 资产与 MNC 达成授权合作">
+        </label>
+        <label>
+          <span>摘要</span>
+          <textarea name="summary" required rows="4" placeholder="核心事实、交易条款、临床数据或管线变化"></textarea>
+        </label>
+        <div class="form-grid">
+          <label>
+            <span>来源</span>
+            <input name="source" placeholder="Endpoints / IR / SEC / ASCO">
+          </label>
+          <label>
+            <span>链接</span>
+            <input name="link" type="url" placeholder="https://">
+          </label>
+        </div>
+        <button class="primary-button" type="submit">
+          <i data-lucide="plus"></i>
+          保存并自动分类
+        </button>
+      </form>
+
+      <section class="module">
+        <div class="section-head tight">
+          <div>
+            <p class="eyebrow">Priority matrix</p>
+            <h2>跟踪重点</h2>
+          </div>
+        </div>
+        <div class="priority-grid">
+          <article>
+            <strong>交易</strong>
+            <p>License in/out、upfront、milestone、royalty、区域权益、option、co-development。</p>
+          </article>
+          <article>
+            <strong>管线</strong>
+            <p>Phase change、discontinuation、new indication、strategic priority、管线缺口。</p>
+          </article>
+          <article>
+            <strong>临床会议</strong>
+            <p>ASCO、AACR、ESMO、SITC、ASH 的 poster、PFS/KM、biomarker 和转化数据。</p>
+          </article>
+          <article>
+            <strong>专利/CMC</strong>
+            <p>抗体序列、制剂、纯化、细胞培养、糖基化、给药路径和平台延展。</p>
+          </article>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.bioharbor.app</string>
+
+  <key>WorkingDirectory</key>
+  <string>/Users/YOUR_USER/bionews</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/node</string>
+    <string>/Users/YOUR_USER/bionews/server.mjs</string>
+  </array>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PORT</key>
+    <string>4173</string>
+    <key>FEISHU_WEBHOOK_URL</key>
+    <string>https://open.feishu.cn/open-apis/bot/v2/hook/your-token</string>
+    <key>FEISHU_SECRET</key>
+    <string></string>
+    <key>SCAN_INTERVAL_MINUTES</key>
+    <string>30</string>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+
+  <key>StandardOutPath</key>
+  <string>/Users/YOUR_USER/bionews/logs/bioharbor.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/YOUR_USER/bionews/logs/bioharbor.err.log</string>
+</dict>
+</plist>
