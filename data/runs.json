@@ -1,0 +1,25 @@
+[
+  {
+    "id": "1779845575744",
+    "reason": "manual",
+    "startedAt": "2026-05-27T01:32:48.468Z",
+    "finishedAt": "2026-05-27T01:32:55.744Z",
+    "scannedSources": [
+      "roche-pipeline",
+      "novartis-pipeline",
+      "astrazeneca-pipeline",
+      "clinicaltrials-api",
+      "sec-company-filings",
+      "fierce-biotech"
+    ],
+    "found": 19,
+    "inserted": 19,
+    "errors": [
+      {
+        "sourceId": "astrazeneca-pipeline",
+        "source": "AstraZeneca Pipeline",
+        "error": "HTTP 403"
+      }
+    ]
+  }
+]
