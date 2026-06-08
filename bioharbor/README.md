@@ -1,13 +1,16 @@
-﻿# BioHarbor
+# BioHarbor / bionews
 
-BioHarbor 是一个本地优先的全栈情报系统，用来追踪中国 biotech 出海交易，以及全球 pharma 在管线、交易、临床会议、监管、IR、SEC 和专利方面的动态。
+BioHarbor 现在优先作为“生物医药新闻精选”入口：只保留新闻、解释和出处，不做销售线索、客户跟进或复核队列。
 
-当前版本是可运行 MVP：
+当前前端版本聚焦两类读者：
 
-- 前端监控台：筛选、搜索、热度评分、来源地图、手动录入、飞书推送。
-- Node 后端：静态文件服务、JSON 本地存储、公开源扫描、规则分类、可选 AI 增强。
-- 飞书机器人：支持 Markdown 简报、富文本卡片、单条信号推送和 Webhook 测试。
-- Mac mini 友好：无第三方 npm 依赖，Node.js 18+ 即可运行。
+- 极速阅读版：面向熟悉行业的中高级 BD，快速扫新闻重点、关键事实和推荐理由。
+- 科普版：面向初级生物医药从业者，先解释 ADC、KRAS、PFS、CAR-T 等概念，再读新闻。
+- 信任设计：每条新闻保留原文链接、来源层级和追溯说明。
+- 学习闭环：用 Concept Completion 跟踪当天概念学习完成度。
+- 飞书分发：规划双版本日报推送，早上极速摘要，中午补科普解释。
+
+后端和飞书相关 API 仍保留，后续可继续接入真实新闻抓取、日报推送和反馈回流。
 
 ## 本地运行
 
@@ -59,9 +62,9 @@ SCAN_INTERVAL_MINUTES=0
 ## 目录
 
 ```text
-index.html              前端结构
-styles.css              前端样式
-app.js                  前端交互与 API 调用
+index.html              双版本生物医药新闻精选前端
+styles.css              历史前端样式
+app.js                  历史前端交互与 API 调用
 server.mjs              Node HTTP/API 入口
 server/collectors.mjs   公开源抓取器
 server/analyzer.mjs     分类、评分、可选 AI 增强
@@ -74,7 +77,7 @@ data/runs.json          扫描运行记录，首次启动自动生成
 
 ## 下一步建议
 
-1. 把付费源、公司 IR 和会议摘要接入为手动导入或私有爬虫。
-2. 将 `data/events.json` 替换为 SQLite，便于在 Mac mini 上长期运行和备份。
-3. 为 SEC、ClinicalTrials.gov、Google Patents 增加更细的查询策略和去重逻辑。
-4. 增加 nightly digest，把高分信号自动推送到飞书群。
+1. 将静态 mock 新闻替换为真实新闻池，保留 `summaryFast` 和 `summaryPopular` 双摘要。
+2. 为每条新闻补 `sourceTier` 和 `traceNote`，确保摘要可追溯。
+3. 将 Concept Completion 数据接入本地存储，形成用户学习记录。
+4. 增加飞书双版本日报，把极速版和科普版分别推送到内部群。

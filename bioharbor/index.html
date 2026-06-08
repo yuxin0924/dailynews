@@ -1,228 +1,1503 @@
-﻿<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="追踪中国 biotech 出海交易、MNC 管线动态、临床会议、监管、专利和融资信号的全栈情报系统。">
-  <title>BioHarbor | 中国 Biotech 出海与 Pharma 动态监控</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
-  <script src="app.js" defer></script>
-</head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="BioHarbor 首页">
-      <span class="brand-mark">BH</span>
-      <span>
-        <strong>BioHarbor</strong>
-        <small>China biotech signal OS</small>
-      </span>
-    </a>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>bionews · 生物医药新闻精选</title>
+  <style>
+    :root {
+      --paper: #f7f2e6;
+      --paper-strong: #fffaf0;
+      --ink: #17201d;
+      --muted: #617069;
+      --line: rgba(23, 32, 29, 0.16);
+      --teal: #0b7168;
+      --coral: #c75641;
+      --amber: #d79b26;
+      --slate: #2c4052;
+      --green-soft: #e3eadf;
+      --blue-soft: #dce9ed;
+      --shadow: 0 24px 70px rgba(28, 34, 31, 0.12);
+      --radius: 8px;
+      --serif: "Iowan Old Style", "Songti SC", "STSong", serif;
+      --sans: "Avenir Next", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --mono: "Cascadia Mono", "Menlo", monospace;
+    }
 
-    <nav class="nav-tabs" aria-label="主要区域">
-      <a href="#signals">信号流</a>
-      <a href="#sources">信号源</a>
-      <a href="#manual">手动录入</a>
-      <a href="#ops">运行状态</a>
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--ink);
+      font-family: var(--sans);
+      letter-spacing: 0;
+      background:
+        linear-gradient(90deg, rgba(23, 32, 29, 0.05) 1px, transparent 1px) 0 0 / 28px 28px,
+        linear-gradient(rgba(23, 32, 29, 0.04) 1px, transparent 1px) 0 0 / 28px 28px,
+        linear-gradient(135deg, var(--paper), #e8efe5 58%, #f5e6d7);
+    }
+
+    a {
+      color: inherit;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    .shell {
+      width: min(1480px, calc(100% - 44px));
+      margin: 0 auto;
+      padding: 22px 0 54px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: minmax(260px, 0.72fr) minmax(380px, 1.28fr);
+      gap: 14px;
+      align-items: center;
+      padding: 10px 0 14px;
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mark {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: rgba(255, 250, 240, 0.82);
+      box-shadow: 0 12px 32px rgba(23, 32, 29, 0.08);
+      color: var(--teal);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .brand b {
+      display: block;
+      font-family: var(--serif);
+      font-size: clamp(27px, 3vw, 42px);
+      line-height: 0.98;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .nav a {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 250, 240, 0.7);
+      color: var(--muted);
+      font-size: 13px;
+      text-decoration: none;
+      transition: transform 160ms ease, border-color 160ms ease, color 160ms ease, background 160ms ease;
+    }
+
+    .nav a:hover {
+      transform: translateY(-1px);
+      border-color: rgba(11, 113, 104, 0.38);
+      background: var(--paper-strong);
+      color: var(--ink);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(360px, 1.1fr);
+      gap: 18px;
+      align-items: stretch;
+      padding: 18px 0 22px;
+    }
+
+    .hero-copy,
+    .digest-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 250, 240, 0.78);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-copy {
+      padding: clamp(22px, 4vw, 42px);
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--teal);
+      font-family: var(--mono);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 32px;
+      height: 2px;
+      background: var(--coral);
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      margin-top: 22px;
+      max-width: 760px;
+      font-family: var(--serif);
+      font-size: clamp(48px, 7vw, 92px);
+      line-height: 0.94;
+      letter-spacing: 0;
+    }
+
+    .hero-text {
+      max-width: 760px;
+      margin-top: 20px;
+      color: #40504a;
+      font-size: 17px;
+      line-height: 1.78;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: min(100%, 560px);
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(246, 242, 233, 0.74);
+    }
+
+    .mode-switch button {
+      min-height: 52px;
+      padding: 8px 12px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: left;
+      transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+    }
+
+    .mode-switch button:hover {
+      transform: translateY(-1px);
+      border-color: var(--line);
+      background: rgba(255, 250, 240, 0.72);
+      color: var(--ink);
+    }
+
+    .mode-switch button.active {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--paper-strong);
+    }
+
+    .mode-switch b {
+      display: block;
+      font-size: 15px;
+    }
+
+    .mode-switch span {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      line-height: 1.35;
+      opacity: 0.78;
+    }
+
+    .digest-panel {
+      min-height: 420px;
+      padding: 22px;
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 18px;
+      background:
+        linear-gradient(90deg, rgba(11, 113, 104, 0.12) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(rgba(11, 113, 104, 0.09) 1px, transparent 1px) 0 0 / 24px 24px,
+        rgba(255, 250, 240, 0.76);
+    }
+
+    .digest-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .digest-title {
+      font-family: var(--serif);
+      font-size: clamp(30px, 4vw, 54px);
+      line-height: 1;
+    }
+
+    .date-pill {
+      min-width: 116px;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 250, 240, 0.75);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .signal-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      align-content: end;
+    }
+
+    .signal-card {
+      min-height: 128px;
+      display: grid;
+      align-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 250, 240, 0.78);
+      box-shadow: 0 14px 32px rgba(23, 32, 29, 0.08);
+    }
+
+    .signal-card small {
+      color: var(--teal);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .signal-card b {
+      display: block;
+      font-size: 20px;
+      line-height: 1.14;
+    }
+
+    .signal-card span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat {
+      min-height: 70px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: rgba(255, 250, 240, 0.62);
+    }
+
+    .stat b {
+      display: block;
+      color: var(--teal);
+      font-family: var(--mono);
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 72px;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: 1fr minmax(220px, 320px);
+      gap: 12px;
+      align-items: center;
+      margin: 6px 0 22px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(246, 242, 233, 0.86);
+      backdrop-filter: blur(18px);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      min-height: 36px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 250, 240, 0.62);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      transition: transform 160ms ease, background 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+
+    .chip:hover {
+      transform: translateY(-1px);
+      border-color: rgba(11, 113, 104, 0.36);
+      background: var(--paper-strong);
+      color: var(--ink);
+    }
+
+    .chip.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper-strong);
+    }
+
+    .search {
+      width: 100%;
+      height: 40px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      outline: none;
+      background: rgba(255, 250, 240, 0.76);
+      color: var(--ink);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 0.36fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .section {
+      padding: 28px 0 46px;
+      border-top: 1px solid rgba(23, 32, 29, 0.12);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(260px, 0.5fr);
+      gap: 18px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    .section h2 {
+      font-family: var(--serif);
+      font-size: clamp(34px, 4vw, 58px);
+      line-height: 1;
+    }
+
+    .section-copy {
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .feed {
+      display: grid;
+      gap: 12px;
+    }
+
+    .news-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 104px;
+      gap: 18px;
+      min-height: 218px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 250, 240, 0.74);
+      box-shadow: 0 14px 34px rgba(23, 32, 29, 0.07);
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+
+    .news-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(11, 113, 104, 0.36);
+      background: rgba(255, 250, 240, 0.92);
+    }
+
+    .meta-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .category {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(11, 113, 104, 0.11);
+      color: var(--teal);
+    }
+
+    .news-card h3 {
+      max-width: 900px;
+      font-size: clamp(20px, 2.2vw, 30px);
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+
+    .summary {
+      margin-top: 12px;
+      color: #40504a;
+      font-size: 15px;
+      line-height: 1.66;
+    }
+
+    .fast-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .field {
+      min-height: 86px;
+      padding: 12px;
+      border: 1px solid rgba(23, 32, 29, 0.12);
+      border-radius: 6px;
+      background: rgba(246, 242, 233, 0.66);
+    }
+
+    .field b {
+      display: block;
+      color: var(--teal);
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .field span {
+      display: block;
+      margin-top: 7px;
+      color: #40504a;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .concepts {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .concept {
+      padding: 12px;
+      border: 1px solid rgba(11, 113, 104, 0.18);
+      border-left: 4px solid var(--teal);
+      border-radius: 6px;
+      background: rgba(227, 234, 223, 0.56);
+    }
+
+    .concept b {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+
+    .concept span {
+      color: #43534d;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 15px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(23, 32, 29, 0.1);
+    }
+
+    .rationale {
+      max-width: 720px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .source-link {
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 12px;
+      border: 1px solid rgba(11, 113, 104, 0.32);
+      border-radius: 999px;
+      color: var(--teal);
+      font-size: 13px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .score {
+      width: 96px;
+      height: 96px;
+      display: grid;
+      place-items: center;
+      align-self: start;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background:
+        conic-gradient(var(--teal) calc(var(--score) * 1%), rgba(23, 32, 29, 0.08) 0),
+        var(--paper-strong);
+      color: var(--ink);
+      font-family: var(--mono);
+      box-shadow: inset 0 0 0 9px var(--paper-strong);
+    }
+
+    .score b {
+      font-size: 24px;
+    }
+
+    .side {
+      position: sticky;
+      top: 146px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .side-card {
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 250, 240, 0.76);
+      box-shadow: 0 14px 34px rgba(23, 32, 29, 0.07);
+    }
+
+    .side-card h3 {
+      font-family: var(--serif);
+      font-size: 25px;
+      line-height: 1;
+    }
+
+    .side-card p {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .term-list,
+    .source-list {
+      display: grid;
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    .learning-meter {
+      margin-top: 14px;
+      padding: 10px;
+      border: 1px solid rgba(23, 32, 29, 0.12);
+      border-radius: 6px;
+      background: rgba(246, 242, 233, 0.68);
+    }
+
+    .learning-meter span {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .progress-track {
+      height: 8px;
+      margin-top: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(23, 32, 29, 0.1);
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--teal), var(--amber));
+      transition: width 180ms ease;
+    }
+
+    .term-pill,
+    .source-item {
+      border: 1px solid rgba(23, 32, 29, 0.12);
+      border-radius: 6px;
+      background: rgba(246, 242, 233, 0.68);
+      padding: 10px;
+    }
+
+    .term-pill {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .term-pill button {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: rgba(255, 250, 240, 0.72);
+      color: var(--teal);
+      cursor: pointer;
+    }
+
+    .term-pill.learned button {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: var(--paper-strong);
+    }
+
+    .term-pill b,
+    .source-item b {
+      display: block;
+      color: var(--teal);
+      font-size: 13px;
+    }
+
+    .term-pill span,
+    .source-item span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .daily-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .daily-card {
+      min-height: 360px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 250, 240, 0.74);
+      box-shadow: 0 14px 34px rgba(23, 32, 29, 0.07);
+    }
+
+    .daily-card h3 {
+      font-family: var(--serif);
+      font-size: 32px;
+      line-height: 1;
+    }
+
+    .daily-card ol {
+      margin: 16px 0 0;
+      padding-left: 22px;
+      color: #40504a;
+      line-height: 1.62;
+    }
+
+    .daily-card li + li {
+      margin-top: 10px;
+    }
+
+    .modules {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .module {
+      min-height: 200px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 250, 240, 0.74);
+      box-shadow: 0 14px 34px rgba(23, 32, 29, 0.07);
+    }
+
+    .module small {
+      color: var(--teal);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .module h3 {
+      margin-top: 10px;
+      font-size: 22px;
+      line-height: 1.18;
+    }
+
+    .module p {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .endpoint-list {
+      display: grid;
+      gap: 7px;
+      margin-top: 12px;
+      color: #40504a;
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .source-trace {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid rgba(23, 32, 29, 0.1);
+      border-radius: 6px;
+      background: rgba(246, 242, 233, 0.58);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .source-trace b {
+      color: var(--teal);
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .submit-box {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(320px, 1.08fr);
+      gap: 14px;
+    }
+
+    .form-card,
+    .wall {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 250, 240, 0.74);
+      box-shadow: 0 14px 34px rgba(23, 32, 29, 0.07);
+    }
+
+    .form-card label {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    .form-card input,
+    .form-card textarea {
+      width: 100%;
+      margin-top: 6px;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      outline: none;
+      background: rgba(255, 250, 240, 0.82);
+      color: var(--ink);
+    }
+
+    .form-card textarea {
+      min-height: 118px;
+      resize: vertical;
+    }
+
+    .form-card button {
+      width: 100%;
+      min-height: 42px;
+      margin-top: 14px;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--paper-strong);
+      cursor: pointer;
+    }
+
+    .note {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .empty {
+      display: none;
+      min-height: 180px;
+      place-items: center;
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      color: var(--muted);
+      background: rgba(255, 250, 240, 0.45);
+    }
+
+    @media (max-width: 1120px) {
+      .topbar,
+      .hero,
+      .main-grid,
+      .section-head,
+      .submit-box {
+        grid-template-columns: 1fr;
+      }
+
+      .nav {
+        justify-content: flex-start;
+      }
+
+      .side {
+        position: static;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 780px) {
+      .shell {
+        width: min(100% - 28px, 1480px);
+        padding-top: 14px;
+      }
+
+      .toolbar {
+        position: static;
+        grid-template-columns: 1fr;
+      }
+
+      .mode-switch,
+      .signal-strip,
+      .stats,
+      .daily-grid,
+      .modules,
+      .side {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-copy,
+      .digest-panel {
+        min-height: auto;
+      }
+
+      h1 {
+        font-size: 46px;
+      }
+
+      .news-card {
+        grid-template-columns: 1fr;
+      }
+
+      .score {
+        width: 78px;
+        height: 78px;
+      }
+
+      .fast-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body data-mode="fast">
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">BN</div>
+        <div>
+          <b>bionews</b>
+          <span>BioPharma News Selected</span>
+        </div>
+      </div>
+      <nav class="nav" aria-label="页面导航">
+        <a href="#feed">精选</a>
+        <a href="#daily">日报</a>
+        <a href="#sources">信源提报</a>
+        <a href="#agent">Agent 接入</a>
+        <a href="#feedback">反馈</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <div>
+          <p class="eyebrow">Biopharma intelligence without workflow noise</p>
+          <h1>生物医药新闻精选，分两种速度读。</h1>
+          <p class="hero-text">
+            极速阅读版给熟悉行业的读者快速扫重点；科普版先解释新闻里的基础概念，再用白话讲清楚发生了什么。这里只保留新闻、解释和出处。
+          </p>
+        </div>
+        <div class="mode-switch" role="tablist" aria-label="阅读模式">
+          <button type="button" class="active" data-mode="fast" role="tab" aria-selected="true">
+            <b>极速阅读版</b>
+            <span>高密度、短解释，适合中高级 BD 快速扫读。</span>
+          </button>
+          <button type="button" data-mode="popular" role="tab" aria-selected="false">
+            <b>科普版</b>
+            <span>先讲 ADC、KRAS、IND 等概念，再讲新闻。</span>
+          </button>
+        </div>
+      </div>
+
+      <aside class="digest-panel" aria-label="今日精选概览">
+        <div class="digest-head">
+          <div>
+            <p class="eyebrow">Today / Selected</p>
+            <h2 class="digest-title">今日值得读的 7 类生物医药动态</h2>
+          </div>
+          <div class="date-pill">2026-06-08</div>
+        </div>
+        <div class="signal-strip">
+          <article class="signal-card">
+            <small>CLINICAL</small>
+            <b>ADC 全球三期结果更新</b>
+            <span>疗效、安全性与适应症扩展仍是今日临床主线。</span>
+          </article>
+          <article class="signal-card">
+            <small>REGULATORY</small>
+            <b>KRAS 靶向药进入新审批节点</b>
+            <span>监管进度会影响同赛道公司的估值叙事。</span>
+          </article>
+          <article class="signal-card">
+            <small>PAPER</small>
+            <b>CAR-T 耐药机制有新解释</b>
+            <span>基础研究新闻在科普版会先拆概念。</span>
+          </article>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>42</b><span>今日候选动态</span></div>
+          <div class="stat"><b>12</b><span>进入精选</span></div>
+          <div class="stat"><b>7</b><span>固定分类</span></div>
+          <div class="stat"><b>18</b><span>概念解释</span></div>
+        </div>
+      </aside>
+    </section>
+
+    <nav class="toolbar" aria-label="新闻筛选">
+      <div class="filters" id="filters"></div>
+      <input class="search" id="search" type="search" placeholder="搜索：ADC / KRAS / FDA / 交易 / 论文" />
     </nav>
 
-    <div class="top-actions">
-      <button class="ghost-button" id="testWebhook" type="button">
-        <i data-lucide="send"></i>
-        飞书测试
-      </button>
-      <button class="primary-button" id="scanButton" type="button">
-        <i data-lucide="radar"></i>
-        立即扫描
-      </button>
-    </div>
-  </header>
-
-  <main class="shell">
-    <section class="command-deck" aria-label="系统总览">
-      <div class="briefing">
-        <p class="eyebrow">BD intelligence cockpit</p>
-        <h1>中国 biotech 出海交易与全球 pharma 动态监控台</h1>
-        <p class="intro">汇集 License in/out、M&A、Pipeline update、临床读数、监管、会议、专利和 IR 信号，自动打分、归类，并推送到飞书机器人。</p>
-      </div>
-
-      <div class="radar-panel">
-        <canvas id="signalCanvas" width="760" height="430"></canvas>
-        <div class="radar-stats">
-          <span>Live signals</span>
-          <strong id="signalTotal">0</strong>
-        </div>
-      </div>
-
-      <div class="stat-stack" id="statStack">
-        <article>
-          <span>Urgent</span>
-          <strong>0</strong>
-        </article>
-        <article>
-          <span>BD Deals</span>
-          <strong>0</strong>
-        </article>
-        <article>
-          <span>Clinical</span>
-          <strong>0</strong>
-        </article>
-        <article>
-          <span>Heat Avg</span>
-          <strong>0</strong>
-        </article>
-      </div>
-    </section>
-
-    <section class="ticker" aria-label="高优先级信号">
-      <div class="ticker-track" id="tickerTrack"></div>
-    </section>
-
-    <section class="workbench" id="signals">
-      <aside class="control-panel" aria-label="筛选">
-        <div class="panel-head">
-          <div>
-            <p class="eyebrow">Signal filters</p>
-            <h2>监控视图</h2>
-          </div>
-          <button class="icon-button" id="resetFilters" type="button" aria-label="重置筛选" title="重置筛选">
-            <i data-lucide="rotate-ccw"></i>
-          </button>
-        </div>
-
-        <label class="search">
-          <i data-lucide="search"></i>
-          <input id="searchInput" type="search" placeholder="公司、资产、靶点、会议、条款" autocomplete="off">
-        </label>
-
-        <div class="filter-group">
-          <span class="filter-label">事件类型</span>
-          <div class="chip-row" id="categoryFilters"></div>
-        </div>
-
-        <div class="filter-group">
-          <span class="filter-label">热门赛道</span>
-          <div class="chip-row" id="trackFilters"></div>
-        </div>
-
-        <div class="filter-group">
-          <label class="range-label" for="scoreRange">
-            <span>最低热度</span>
-            <strong id="scoreValue">60</strong>
-          </label>
-          <input id="scoreRange" type="range" min="50" max="95" value="60" step="5">
-        </div>
-
-        <div class="push-grid" aria-label="飞书推送">
-          <button class="secondary-button full" id="pushDigestCard" type="button">
-            <i data-lucide="panel-top"></i>
-            推送富文本卡片
-          </button>
-          <button class="ghost-button full" id="pushDigestMarkdown" type="button">
-            <i data-lucide="file-text"></i>
-            推送 Markdown
-          </button>
-        </div>
-      </aside>
-
-      <section class="signal-column" aria-live="polite">
+    <div class="main-grid" id="feed">
+      <section class="section" aria-label="精选新闻">
         <div class="section-head">
-          <div>
-            <p class="eyebrow">Top signals</p>
-            <h2>值得跟进的情报</h2>
-          </div>
-          <span class="result-count" id="resultCount">0 条</span>
+          <h2>精选新闻</h2>
+          <p class="section-copy">同一批新闻在两种模式下切换展示深度。极速版不展开基础概念；科普版会在摘要前先解释术语。</p>
         </div>
-        <div class="story-list" id="storyList"></div>
+        <div class="feed" id="newsFeed"></div>
+        <div class="empty" id="emptyState">没有找到匹配的新闻。</div>
       </section>
 
-      <aside class="right-rail">
-        <section class="module" id="sources">
-          <div class="section-head tight">
-            <div>
-              <p class="eyebrow">Source map</p>
-              <h2>信号源覆盖</h2>
-            </div>
+      <aside class="side" aria-label="概念和来源摘要">
+        <section class="side-card">
+          <h3>今日概念</h3>
+          <p>Benioff 式北极星：不是只看了多少新闻，而是今天真正学会了几个行业概念。</p>
+          <div class="learning-meter">
+            <span><b>Concept Completion</b><b id="learnedCount">0 / 5</b></span>
+            <div class="progress-track"><div class="progress-bar" id="learnedBar"></div></div>
           </div>
-          <div class="source-list" id="sourceList"></div>
+          <div class="term-list" id="termList"></div>
         </section>
-
-        <section class="module" id="ops">
-          <div class="section-head tight">
-            <div>
-              <p class="eyebrow">Operations</p>
-              <h2>运行状态</h2>
-            </div>
+        <section class="side-card">
+          <h3>信任设计</h3>
+          <p>信任优先于速度。摘要不是原文引用；每条卡片都标注来源层级，并保留原文追溯入口。</p>
+          <div class="source-list">
+            <div class="source-item"><b>一手来源</b><span>监管机构、ClinicalTrials、公司公告、交易所披露。</span></div>
+            <div class="source-item"><b>研究来源</b><span>期刊、会议摘要、预印本和论文解读。</span></div>
+            <div class="source-item"><b>行业来源</b><span>行业媒体、公众号、专家博客和数据平台。</span></div>
           </div>
-          <div class="ops-list" id="opsList"></div>
         </section>
       </aside>
+    </div>
+
+    <section class="section" id="daily">
+      <div class="section-head">
+        <h2>日报双版本</h2>
+        <p class="section-copy">日报保留同一事实池，但为不同读者输出不同颗粒度。极速日报适合 5 分钟扫完，科普日报挑重点讲背景。</p>
+      </div>
+      <div class="daily-grid">
+        <article class="daily-card">
+          <p class="eyebrow">Fast Daily</p>
+          <h3>极速日报</h3>
+          <ol id="fastDaily"></ol>
+        </article>
+        <article class="daily-card">
+          <p class="eyebrow">Popular Daily</p>
+          <h3>科普日报</h3>
+          <ol id="popularDaily"></ol>
+        </article>
+      </div>
     </section>
 
-    <section class="lower-grid">
-      <form class="module manual-form" id="manualForm">
-        <div class="section-head tight" id="manual">
-          <div>
-            <p class="eyebrow">Manual capture</p>
-            <h2>录入外部信号</h2>
+    <section class="section" id="agent">
+      <div class="section-head">
+        <h2>后续模块</h2>
+        <p class="section-copy">保留 AIHOT 的产品骨架，但第一版重点是阅读体验和内容结构，不急着做复杂系统能力。</p>
+      </div>
+      <div class="modules">
+        <article class="module">
+          <small>Feishu Push</small>
+          <h3>飞书群双版本日报</h3>
+          <p>每天固定推送极速版摘要，并附上科普版链接。群内反馈回流到摘要和概念解释的校正队列。</p>
+          <div class="endpoint-list">
+            <span>08:30 极速日报</span>
+            <span>12:30 科普补充</span>
+            <span>反馈: 摘要不准 / 概念不清 / 信源问题</span>
           </div>
-        </div>
-        <label>
-          <span>标题</span>
-          <input name="title" required placeholder="例如：某中国 ADC 资产与 MNC 达成授权合作">
-        </label>
-        <label>
-          <span>摘要</span>
-          <textarea name="summary" required rows="4" placeholder="核心事实、交易条款、临床数据或管线变化"></textarea>
-        </label>
-        <div class="form-grid">
-          <label>
-            <span>来源</span>
-            <input name="source" placeholder="Endpoints / IR / SEC / ASCO">
-          </label>
-          <label>
-            <span>链接</span>
-            <input name="link" type="url" placeholder="https://">
-          </label>
-        </div>
-        <button class="primary-button" type="submit">
-          <i data-lucide="plus"></i>
-          保存并自动分类
-        </button>
-      </form>
+        </article>
+        <article class="module">
+          <small>REST API</small>
+          <h3>新闻与日报接口</h3>
+          <p>计划提供精选、全部、日报和概念解释接口。宽问题默认返回精选，明确说日报才返回日报。</p>
+          <div class="endpoint-list">
+            <span>GET /api/items</span>
+            <span>GET /api/daily?mode=fast|popular</span>
+            <span>GET /api/concepts?q=KRAS</span>
+          </div>
+        </article>
+        <article class="module">
+          <small>Agent Skill</small>
+          <h3>自然语言查询</h3>
+          <p>面向 Agent 的说明会把“最近生物医药有什么新闻”和“解释 KRAS”分到不同输出模板。</p>
+          <div class="endpoint-list">
+            <span>NewsItem: summaryFast / summaryPopular</span>
+            <span>Concept: term / plainExplanation</span>
+          </div>
+        </article>
+        <article class="module">
+          <small>Changelog</small>
+          <h3>更新日志</h3>
+          <p>记录新增信源、分类调整、摘要规则和概念解释更新，方便内部读者理解产品变化。</p>
+        </article>
+      </div>
+    </section>
 
-      <section class="module">
-        <div class="section-head tight">
-          <div>
-            <p class="eyebrow">Priority matrix</p>
-            <h2>跟踪重点</h2>
-          </div>
+    <section class="section" id="sources">
+      <div class="section-head">
+        <h2>信源提报</h2>
+        <p class="section-copy">每个通过审核的信源会进入信源墙，标注类型、推荐理由和编号。当前表单是静态样机。</p>
+      </div>
+      <div class="submit-box">
+        <form class="form-card" id="sourceForm">
+          <label for="sourceUrl">URL</label>
+          <input id="sourceUrl" type="url" placeholder="https://example.com/news" />
+          <label for="sourceName">信源名称</label>
+          <input id="sourceName" type="text" maxlength="80" placeholder="例如：FDA Press Announcements" />
+          <label for="sourceReason">推荐理由</label>
+          <textarea id="sourceReason" maxlength="240" placeholder="说明它为什么适合纳入生物医药新闻监控。"></textarea>
+          <button type="submit">提报信源</button>
+          <p class="note" id="sourceNote">样机不会真的提交数据；正式版会接入 POST /api/sources/submit。</p>
+        </form>
+        <div class="wall">
+          <div class="source-list" id="sourceWall"></div>
         </div>
-        <div class="priority-grid">
-          <article>
-            <strong>交易</strong>
-            <p>License in/out、upfront、milestone、royalty、区域权益、option、co-development。</p>
-          </article>
-          <article>
-            <strong>管线</strong>
-            <p>Phase change、discontinuation、new indication、strategic priority、管线缺口。</p>
-          </article>
-          <article>
-            <strong>临床会议</strong>
-            <p>ASCO、AACR、ESMO、SITC、ASH 的 poster、PFS/KM、biomarker 和转化数据。</p>
-          </article>
-          <article>
-            <strong>专利/CMC</strong>
-            <p>抗体序列、制剂、纯化、细胞培养、糖基化、给药路径和平台延展。</p>
-          </article>
-        </div>
-      </section>
+      </div>
+    </section>
+
+    <section class="section" id="feedback">
+      <div class="section-head">
+        <h2>反馈</h2>
+        <p class="section-copy">发现摘要不准确、概念解释不清楚、信源质量不稳定，都应该能直接反馈。正式版会把反馈接入内容校正流程。</p>
+      </div>
+      <div class="form-card">
+        <label for="feedbackText">想说点什么？</label>
+        <textarea id="feedbackText" maxlength="1200" placeholder="例如：科普版应该解释 ORR 和 PFS 的区别。"></textarea>
+        <button type="button" id="feedbackButton">发送反馈</button>
+        <p class="note" id="feedbackNote">样机不会真的发送数据。</p>
+      </div>
     </section>
   </main>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    const categories = ["全部", "临床进展", "审批监管", "交易融资", "公司动态", "研究论文", "技术平台", "政策市场"];
+
+    const concepts = {
+      ADC: "抗体偶联药物。可以把它理解成“抗体负责找目标，药物负责杀伤”的组合疗法，常用于肿瘤治疗。",
+      KRAS: "一种常见癌症驱动基因。KRAS 突变会让细胞持续收到增长信号，因此是很多肺癌、结直肠癌药物研发的重点。",
+      "III期临床": "验证性临床阶段，通常规模更大，用来确认疗效和安全性，是上市前最关键的临床证据之一。",
+      IND: "新药临床试验申请。获批后，药物才能在相应监管体系下进入人体临床试验。",
+      PFS: "无进展生存期。指患者疾病没有继续恶化的时间，常用于肿瘤药物疗效评价。",
+      ORR: "客观缓解率。指肿瘤明显缩小或消失的患者比例，是肿瘤临床研究常见指标。",
+      "CAR-T": "嵌合抗原受体 T 细胞疗法。把患者或供者的 T 细胞改造后用于识别并攻击肿瘤细胞。",
+      NDA: "新药上市申请。监管机构会基于临床、生产、质量和安全性材料决定是否批准上市。"
+    };
+
+    const newsItems = [
+      {
+        id: "bn-001",
+        title: "某 HER2 ADC 在全球 III 期研究中达到主要终点",
+        url: "https://example.com/her2-adc-phase3",
+        source: "Company Press Release",
+        sourceTier: "一手来源",
+        traceNote: "公司新闻稿披露主要终点、安全性表述和会议披露计划；摘要不替代完整临床数据。",
+        publishedAt: "2026-06-08T06:20:00Z",
+        category: "临床进展",
+        score: 92,
+        selected: true,
+        summaryFast: "这是一条高权重肿瘤临床新闻：HER2 ADC 的 III 期阳性结果可能改变同类药物在后线治疗中的竞争排序。",
+        keyFacts: "主要终点为 PFS；公司称安全性与既往研究一致；完整数据计划在国际肿瘤会议披露。",
+        whyImportant: "ADC 是近年肿瘤药物交易和研发最活跃的方向之一，III 期阳性结果会影响同赛道估值和适应症扩展判断。",
+        entities: "公司：示例药企；药物：HER2 ADC；适应症：乳腺癌；阶段：III 期临床",
+        summaryPopular: "这条新闻说的是一种 HER2 ADC 药物在大规模临床试验里达到了预设目标。简单说，公司拿到了更强的临床证据，说明这种药可能比对照方案更能延缓疾病进展。",
+        concepts: ["ADC", "III期临床", "PFS"],
+        rationale: "临床阶段靠后、疾病领域大、同类资产活跃，因此进入今日精选。"
+      },
+      {
+        id: "bn-002",
+        title: "FDA 接受 KRAS G12C 抑制剂补充上市申请",
+        url: "https://example.com/kras-fda-snda",
+        source: "FDA / Company IR",
+        sourceTier: "监管 + 一手来源",
+        traceNote: "监管受理节点和公司 IR 信息相互印证；批准结论需等待 FDA 最终审评。",
+        publishedAt: "2026-06-08T04:10:00Z",
+        category: "审批监管",
+        score: 88,
+        selected: true,
+        summaryFast: "KRAS G12C 药物进入新的审评节点，重点看适应症扩大、审评时间表和与既有疗法的差异化。",
+        keyFacts: "申请基于一项随机临床研究；监管方已确认受理；公司披露预计审评决定时间。",
+        whyImportant: "KRAS 是实体瘤核心靶点，监管进度会直接影响同靶点竞争格局。",
+        entities: "靶点：KRAS G12C；机构：FDA；类型：补充上市申请；疾病：非小细胞肺癌",
+        summaryPopular: "KRAS 是癌症里很重要的突变靶点。FDA 接受申请意味着监管机构已经开始正式审查这款药能否扩大使用范围，但这还不是批准上市。",
+        concepts: ["KRAS", "NDA", "ORR"],
+        rationale: "监管节点清晰，且 KRAS 靶点行业关注度高。"
+      },
+      {
+        id: "bn-003",
+        title: "两家 Biotech 宣布合并开发自免领域双抗平台",
+        url: "https://example.com/biotech-bispecific-deal",
+        source: "Endpoints News",
+        sourceTier: "行业媒体",
+        traceNote: "媒体报道用于快速理解交易结构；正式条款应回到公司公告或交易文件核对。",
+        publishedAt: "2026-06-07T23:45:00Z",
+        category: "交易融资",
+        score: 81,
+        selected: true,
+        summaryFast: "自免双抗平台出现整合，交易重点在平台技术、适应症组合和后续资金安排。",
+        keyFacts: "双方以换股方式合并；核心资产处于早期临床；新公司将保留多个自免项目。",
+        whyImportant: "自免赛道正在从单一靶点竞争转向多机制组合，平台整合可能带来新的研发节奏。",
+        entities: "领域：自免；技术：双抗；交易类型：合并；阶段：早期临床",
+        summaryPopular: "双抗是一类可以同时识别两个目标的抗体药物。两家公司合并，通常是为了把技术、资金和项目放到同一个平台里继续推进。",
+        concepts: ["IND"],
+        rationale: "交易本身规模中等，但能反映自免平台化研发趋势。"
+      },
+      {
+        id: "bn-004",
+        title: "Nature 子刊发表 CAR-T 耐药机制研究",
+        url: "https://example.com/cart-resistance-paper",
+        source: "Nature Portfolio",
+        sourceTier: "研究来源",
+        traceNote: "论文来源适合理解机制假设；临床可用性仍需后续人体研究验证。",
+        publishedAt: "2026-06-07T18:30:00Z",
+        category: "研究论文",
+        score: 77,
+        selected: true,
+        summaryFast: "论文提出 CAR-T 治疗后肿瘤免疫逃逸的新机制，可能影响后续联合疗法设计。",
+        keyFacts: "研究结合单细胞测序和动物模型；作者指出一个免疫抑制通路可能与复发相关。",
+        whyImportant: "CAR-T 疗效持久性仍是细胞治疗核心问题，耐药机制研究会影响下一代疗法方向。",
+        entities: "疗法：CAR-T；主题：耐药；方法：单细胞测序；来源：研究论文",
+        summaryPopular: "CAR-T 是一种把免疫细胞改造成抗癌细胞的治疗方式。这篇论文关注的是为什么有些患者一开始有效，后来又复发。",
+        concepts: ["CAR-T"],
+        rationale: "研究不等于立刻改变临床，但对理解细胞治疗瓶颈有价值。"
+      },
+      {
+        id: "bn-005",
+        title: "国内公司披露 PD-1 联合疗法海外桥接研究进展",
+        url: "https://example.com/pd1-bridging",
+        source: "HKEX Filing",
+        sourceTier: "一手披露",
+        traceNote: "交易所披露适合确认公司进展；疗效判断需等待完整数据发布。",
+        publishedAt: "2026-06-07T15:05:00Z",
+        category: "公司动态",
+        score: 73,
+        selected: true,
+        summaryFast: "海外桥接研究更新，重点看数据能否支持不同地区监管沟通和适应症策略。",
+        keyFacts: "公司披露患者入组完成；研究用于支持海外注册沟通；尚未披露完整疗效数据。",
+        whyImportant: "出海药物常需要补充区域人群数据，桥接研究进展会影响后续申报路径。",
+        entities: "药物：PD-1 联合疗法；市场：海外；类型：桥接研究；来源：交易所披露",
+        summaryPopular: "桥接研究通常用于回答一个问题：在一个地区得到的数据，能不能支持另一个地区的监管判断。这条新闻说明公司正在补充海外注册所需证据。",
+        concepts: ["IND", "ORR"],
+        rationale: "公司披露可信度较高，但完整数据尚未公布，因此评分低于关键临床读数。"
+      },
+      {
+        id: "bn-006",
+        title: "新型递送平台完成 B 轮融资，主攻 mRNA 肿瘤疫苗",
+        url: "https://example.com/mrna-delivery-series-b",
+        source: "Fierce Biotech",
+        sourceTier: "行业媒体",
+        traceNote: "融资报道说明资金与平台方向；技术有效性仍需临床前和人体数据支持。",
+        publishedAt: "2026-06-07T12:15:00Z",
+        category: "技术平台",
+        score: 69,
+        selected: true,
+        summaryFast: "mRNA 递送平台继续获得资本支持，关注点在递送效率、安全性和肿瘤疫苗临床验证。",
+        keyFacts: "融资将用于推进两个临床前项目；平台声称可改善组织选择性；尚未进入人体数据阶段。",
+        whyImportant: "递送技术是核酸药物平台的关键瓶颈，但早期公司仍需要临床数据验证。",
+        entities: "技术：mRNA 递送；融资：B 轮；领域：肿瘤疫苗；阶段：临床前",
+        summaryPopular: "mRNA 药物需要把遗传信息安全送进合适细胞。递送平台就像运输系统，决定药物能不能到达目标位置并发挥作用。",
+        concepts: ["IND"],
+        rationale: "技术方向重要，但临床成熟度仍低。"
+      }
+    ];
+
+    const sourceWall = [
+      ["N° 001", "FDA Press Announcements", "审批监管", "监管节点一手来源，适合追踪批准、受理和安全性更新。"],
+      ["N° 002", "ClinicalTrials.gov", "临床进展", "临床试验登记源，适合观察入组、终点、地区和状态变化。"],
+      ["N° 003", "HKEX News", "公司动态", "港股医药公司公告和财报披露集中来源。"],
+      ["N° 004", "Nature Portfolio", "研究论文", "高影响力研究论文与综述来源。"]
+    ];
+
+    const state = {
+      mode: "fast",
+      category: "全部",
+      query: "",
+      learnedTerms: new Set()
+    };
+
+    const filters = document.querySelector("#filters");
+    const newsFeed = document.querySelector("#newsFeed");
+    const emptyState = document.querySelector("#emptyState");
+    const search = document.querySelector("#search");
+
+    function renderFilters() {
+      filters.innerHTML = categories.map((category) => `
+        <button class="chip ${category === state.category ? "active" : ""}" type="button" data-category="${category}">
+          ${category}
+        </button>
+      `).join("");
+    }
+
+    function formatTime(iso) {
+      const date = new Date(iso);
+      return date.toLocaleString("zh-CN", {
+        month: "numeric",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      });
+    }
+
+    function conceptMarkup(item) {
+      return `
+        <div class="concepts">
+          ${item.concepts.slice(0, 3).map((term) => `
+            <div class="concept">
+              <b>${term} 是什么？</b>
+              <span>${concepts[term] || "这是当天新闻里的关键术语，正式版会补充解释。"}</span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function fastMarkup(item) {
+      return `
+        <p class="summary">${item.summaryFast}</p>
+        <div class="fast-grid">
+          <div class="field"><b>Key Facts</b><span>${item.keyFacts}</span></div>
+          <div class="field"><b>Why It Matters</b><span>${item.whyImportant}</span></div>
+          <div class="field"><b>Entities</b><span>${item.entities}</span></div>
+          <div class="field"><b>Reading Note</b><span>${item.rationale}</span></div>
+        </div>
+      `;
+    }
+
+    function popularMarkup(item) {
+      return `
+        ${conceptMarkup(item)}
+        <p class="summary">${item.summaryPopular}</p>
+      `;
+    }
+
+    function renderFeed() {
+      const query = state.query.trim().toLowerCase();
+      const filtered = newsItems.filter((item) => {
+        const categoryMatch = state.category === "全部" || item.category === state.category;
+        const text = [
+          item.title,
+          item.source,
+          item.category,
+          item.summaryFast,
+          item.summaryPopular,
+          item.entities,
+          item.concepts.join(" ")
+        ].join(" ").toLowerCase();
+        return categoryMatch && (!query || text.includes(query));
+      });
+
+      newsFeed.innerHTML = filtered.map((item) => `
+        <article class="news-card">
+          <div>
+            <div class="meta-row">
+              <span class="category">${item.category}</span>
+              <span>${formatTime(item.publishedAt)}</span>
+              <span>${item.source}</span>
+              <span>${item.sourceTier}</span>
+            </div>
+            <h3>${item.title}</h3>
+            ${state.mode === "fast" ? fastMarkup(item) : popularMarkup(item)}
+            <div class="card-footer">
+              <p class="rationale">推荐理由：${item.rationale}</p>
+              <a class="source-link" href="${item.url}" target="_blank" rel="noopener noreferrer">查看原文</a>
+              <p class="source-trace"><b>Trace</b> ${item.traceNote}</p>
+            </div>
+          </div>
+          <div class="score" style="--score:${item.score}">
+            <b>${item.score}</b>
+          </div>
+        </article>
+      `).join("");
+
+      emptyState.style.display = filtered.length ? "none" : "grid";
+    }
+
+    function renderTerms() {
+      const terms = ["ADC", "KRAS", "III期临床", "PFS", "CAR-T"];
+      document.querySelector("#termList").innerHTML = terms.map((term) => `
+        <div class="term-pill ${state.learnedTerms.has(term) ? "learned" : ""}">
+          <div>
+            <b>${term}</b>
+            <span>${concepts[term]}</span>
+          </div>
+          <button type="button" data-term="${term}" aria-label="标记已学会 ${term}">${state.learnedTerms.has(term) ? "✓" : ""}</button>
+        </div>
+      `).join("");
+      document.querySelector("#learnedCount").textContent = `${state.learnedTerms.size} / ${terms.length}`;
+      document.querySelector("#learnedBar").style.width = `${(state.learnedTerms.size / terms.length) * 100}%`;
+    }
+
+    function renderDaily() {
+      document.querySelector("#fastDaily").innerHTML = newsItems.slice(0, 5).map((item) => `
+        <li><b>${item.category}</b>：${item.title}。${item.summaryFast}</li>
+      `).join("");
+
+      document.querySelector("#popularDaily").innerHTML = newsItems.slice(0, 4).map((item) => {
+        const firstTerm = item.concepts[0];
+        return `<li><b>${item.title}</b>：先记住 ${firstTerm}，${concepts[firstTerm]} ${item.summaryPopular}</li>`;
+      }).join("");
+    }
+
+    function renderSourceWall() {
+      document.querySelector("#sourceWall").innerHTML = sourceWall.map((source) => `
+        <div class="source-item">
+          <b>${source[0]} · ${source[1]}</b>
+          <span>${source[2]} · ${source[3]}</span>
+        </div>
+      `).join("");
+    }
+
+    function render() {
+      document.body.dataset.mode = state.mode;
+      renderFilters();
+      renderFeed();
+    }
+
+    document.querySelectorAll(".mode-switch button").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.mode = button.dataset.mode;
+        document.querySelectorAll(".mode-switch button").forEach((item) => {
+          const active = item.dataset.mode === state.mode;
+          item.classList.toggle("active", active);
+          item.setAttribute("aria-selected", String(active));
+        });
+        renderFeed();
+      });
+    });
+
+    filters.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-category]");
+      if (!button) return;
+      state.category = button.dataset.category;
+      render();
+    });
+
+    document.querySelector("#termList").addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-term]");
+      if (!button) return;
+      const term = button.dataset.term;
+      if (state.learnedTerms.has(term)) {
+        state.learnedTerms.delete(term);
+      } else {
+        state.learnedTerms.add(term);
+      }
+      renderTerms();
+    });
+
+    search.addEventListener("input", () => {
+      state.query = search.value;
+      renderFeed();
+    });
+
+    document.querySelector("#sourceForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      document.querySelector("#sourceNote").textContent = "已在样机中记录。正式版会进入审核队列。";
+    });
+
+    document.querySelector("#feedbackButton").addEventListener("click", () => {
+      document.querySelector("#feedbackNote").textContent = "已在样机中记录。正式版会发送到反馈接口。";
+    });
+
+    renderTerms();
+    renderDaily();
+    renderSourceWall();
+    render();
+  </script>
 </body>
 </html>
